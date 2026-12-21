@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.databricks/
+.databrickscfg
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+/exports/
