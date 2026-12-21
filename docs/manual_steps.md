@@ -8,15 +8,11 @@
    `DEFAULT`, and approve the login in the browser.
 4. Check it: `databricks current-user me`
 
-## 2. GitHub repository (blocks pushing only)
-`origin` points to `ankur715/university-dp-databricks`, which does not exist yet or is not visible
-to the logged-in account. Create it empty (no README) at <https://github.com/new>.
+## 2. GitHub repository (done 2026-12-21)
+`origin` is <https://github.com/ankur715/University_Databricks_dbt>.
 
-## 3. Read-only Neon role and secret (blocks ingestion)
-1. In the Neon SQL editor, run the "Consumer access" SQL from `shared/SOURCE_CONTRACT.md` with a
-   password you generate. This creates `sibling_reader`, which can only read.
-2. Copy your Neon connection string and replace its user and password with that role's:
-   `postgresql://sibling_reader:<password>@<host>/neondb`
-3. Run `databricks secrets put-secret northfield neon_url` and paste the string at the prompt.
-   Never commit it or paste it into chat.
-4. Check that the name is listed: `databricks secrets list-secrets northfield`
+## 3. Neon password (blocks ingestion)
+The read-only role `sibling_reader` exists with the grants from `shared/SOURCE_CONTRACT.md`.
+Run `scripts/set_neon_secret.py` with the path of an env file that holds the owner's
+`NEON_DATABASE_URL`. It sets a random password, tests the login and stores the connection string in
+the `northfield` secret scope. Nothing secret is printed. It needs the `psycopg` package.
