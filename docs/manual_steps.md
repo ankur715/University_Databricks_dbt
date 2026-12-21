@@ -11,8 +11,12 @@
 ## 2. GitHub repository (done 2026-12-21)
 `origin` is <https://github.com/ankur715/University_Databricks_dbt>.
 
-## 3. Neon password (blocks ingestion)
+## 3. Neon password (done 2026-12-21)
 The read-only role `sibling_reader` exists with the grants from `shared/SOURCE_CONTRACT.md`.
 Run `scripts/set_neon_secret.py` with the path of an env file that holds the owner's
 `NEON_DATABASE_URL`. It sets a random password, tests the login and stores the connection string in
 the `northfield` secret scope. Nothing secret is printed. It needs the `psycopg` package.
+
+## 4. GitHub Actions secrets (blocks CI/CD only)
+In Databricks, open Settings, then Developer, then Access tokens, and create a token. In the GitHub repository, open Settings,
+then Secrets and variables, then Actions, and add `DATABRICKS_HOST` (the workspace URL) and `DATABRICKS_TOKEN`.

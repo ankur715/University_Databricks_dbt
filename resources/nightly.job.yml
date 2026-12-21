@@ -1,0 +1,57 @@
+resources:
+  jobs:
+    nightly:
+      name: northfield-nightly
+      max_concurrent_runs: 1
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"
+        timezone_id: UTC
+        pause_status: PAUSED
+      email_notifications:
+        on_failure:
+          - ${workspace.current_user.userName}
+      tasks:
+        - task_key: ingest
+          environment_key: default
+          max_retries: 2
+          min_retry_interval_millis: 60000
+          spark_python_task:
+            python_file: ../src/ingestion/jdbc_incremental.py
+            parameters: ["--catalog", "${var.catalog}"]
+        - task_key: transform
+          depends_on:
+            - task_key: ingest
+          max_retries: 1
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.silver_gold.id}
+        - task_key: scd2
+          depends_on:
+            - task_key: transform
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/notebooks/scd2_manual_merge.py
+            parameters: ["--catalog", "${var.catalog}"]
+        - task_key: finish
+          depends_on:
+            - task_key: scd2
+          run_if: ALL_DONE
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/ops/finish_run.py
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --run-id
+              - "{{job.run_id}}"
+              - --started-at
+              - "{{job.start_time.iso_datetime}}"
+              - --ingest
+              - "{{tasks.ingest.result_state}}"
+              - --transform
+              - "{{tasks.transform.result_state}}"
+              - --scd2
+              - "{{tasks.scd2.result_state}}"
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"

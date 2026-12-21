@@ -1,0 +1,56 @@
+sources:
+  - name: legacy_sis
+    description: >
+      Student Information System bronze tables, loaded by src/ingestion/jdbc_incremental.py from the
+      Neon legacy source (shared/SOURCE_CONTRACT.md). Each distinct version of a row is kept, so a record can appear many times.
+    database: "{{ target.database }}"
+    schema: bronze
+    config:
+      loaded_at_field: _ingested_at
+      # SLA: the nightly load must land within a day. 26 h gives the 01:30 UTC run a 2 h margin;
+      # 50 h means two missed nights.
+      freshness:
+        warn_after: {count: 26, period: hour}
+        error_after: {count: 50, period: hour}
+    tables:
+      - name: terms
+        identifier: legacy_sis__terms
+        description: Academic terms (FA2024 … SP2027). PK term_id.
+        config:
+          freshness:   # reference data changes rarely; a weekly SLA is enough
+            warn_after: {count: 168, period: hour}
+            error_after: {count: 336, period: hour}
+      - name: programs
+        identifier: legacy_sis__programs
+        description: Degree programs (majors). PK program_id.
+        config:
+          freshness:   # reference data changes rarely; a weekly SLA is enough
+            warn_after: {count: 168, period: hour}
+            error_after: {count: 336, period: hour}
+      - name: students
+        identifier: legacy_sis__students
+        description: Students with their CURRENT major (overwritten on change). PK student_id.
+      - name: courses
+        identifier: legacy_sis__courses
+        description: Course catalogue. PK course_id.
+        config:
+          freshness:   # reference data changes rarely; a weekly SLA is enough
+            warn_after: {count: 168, period: hour}
+            error_after: {count: 336, period: hour}
+      - name: sections
+        identifier: legacy_sis__sections
+        description: Course sections offered per term. PK section_id.
+      - name: section_instructors
+        identifier: legacy_sis__section_instructors
+        description: Instructor assignments with allocation percentages. PK (section_id, employee_id).
+      - name: enrollments
+        identifier: legacy_sis__enrollments
+        description: >
+          Student × section registrations. No PK in the source; contains exact duplicates and
+          re-enrolment duplicates.
+      - name: grades
+        identifier: legacy_sis__grades
+        description: Final grades for past-term enrollments. PK enrollment_id.
+      - name: applications
+        identifier: legacy_sis__applications
+        description: Admissions applications (Phase 4 funnel). PK application_id.

@@ -1,0 +1,17 @@
+name: deploy
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency: deploy-dev
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: databricks/setup-cli@d76f84cea9893ce68311a1f33fb0c95af6c963b7 # v1.17.0
+      - run: databricks bundle deploy -t dev

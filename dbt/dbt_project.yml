@@ -1,0 +1,43 @@
+name: northfield_dw
+version: "1.0.0"
+config-version: 2
+require-dbt-version: [">=1.9.0", "<3.0.0"]   # YAML snapshots need 1.9+; dbt Cloud runs 2.x (Fusion)
+
+profile: northfield
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+analysis-paths: ["analyses"]
+
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  unknown_key: -1
+  date_spine_start: "2020-01-01"
+  date_spine_end: "2031-01-01"     # exclusive
+  "dbt_date:time_zone": "UTC"      # dbt_expectations -> dbt_date; UTC everywhere
+  headcount_start: "2025-07-31"   # first month end in fact_headcount_monthly
+
+# Schemas are prefixed with the target schema, e.g. dbt_marts (macros/generate_schema_name.sql)
+models:
+  northfield_dw:
+    +persist_docs:
+      relation: true
+      columns: true
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+
+seeds:
+  northfield_dw:
+    +schema: seeds
+

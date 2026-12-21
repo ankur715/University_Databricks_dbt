@@ -22,7 +22,7 @@ def api(method: str, path: str, body: dict | None = None) -> dict:
     cmd = ["databricks", "api", method, path]
     if body is not None:
         cmd += ["--json", json.dumps(body)]
-    done = subprocess.run(cmd, capture_output=True, text=True, timeout=90)
+    done = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=90)
     if done.returncode:
         raise RuntimeError(done.stderr.strip())
     return json.loads(done.stdout)
@@ -42,7 +42,7 @@ def run(warehouse_id: str, statement: str) -> list[list[str | None]]:
 
 def split_statements(text: str) -> list[str]:
     """Drop comment lines and split on semicolons that end a line."""
-    text = re.sub(r"^\s*--.*$", "", text, flags=re.M)
+    text = re.sub(r"^\s*--.*$", "", text, flags=re.MULTILINE)
     return [part.strip() for part in re.split(r";\s*(?:\n|$)", text) if part.strip()]
 
 
