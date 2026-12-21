@@ -1,0 +1,15 @@
+bundle:
+  name: university-dp-databricks
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog
+    default: northfield
+
+targets:
+  dev:
+    mode: development
+    default: true
