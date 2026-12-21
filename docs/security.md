@@ -24,7 +24,9 @@ Rows include the unknown member. The masks were still in place after a full pipe
 tested, because that needs a second user.
 
 ## Things to know
-- A new membership took from about one to several minutes to affect queries.
+- Membership changes reach queries late: about a minute at best, and one removal took more than 5 minutes. Until then,
+  `ops.gold_checks` can report a missing unknown member, because the row filter hides it. Check with
+  `select is_account_group_member('nf_engineering')` before running anything.
 - The filter only limits `nf_engineering`; any other group with SELECT sees every row. Grant new groups with care.
 - **Never add the pipeline's owner to `nf_engineering`.** The pipeline would read a filtered `dim_student` and lose student keys.
 

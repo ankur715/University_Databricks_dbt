@@ -15,6 +15,7 @@ key stops the pipeline. Failing on every defect would mean the pipeline never ru
 **Migration.** Shared key and metric definitions made it possible to compare platforms number by number. The three differences
 were about timing and history, not logic.
 
-**Security.** Group membership took from one to several minutes to reach queries, so access tests must wait for it.
+**Security.** Group membership changes took from one to more than 5 minutes to reach queries. A leftover membership made a data check
+fail even though the data was right, so access tests must confirm the membership both before and after.
 
 **CI/CD.** Actions that receive secrets are limited to this repository's own branches, and the Databricks action is pinned to a commit.
